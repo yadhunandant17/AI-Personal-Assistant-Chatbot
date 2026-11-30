@@ -1,0 +1,268 @@
+
+/* Smart Task Manager */
+.task-manager {
+    padding: 22px;
+    border-bottom: 1px solid #e7edf5;
+    background: #ffffff;
+}
+
+.task-manager h2,
+.chat-section h2 {
+    margin: 0 0 10px;
+    font-size: 19px;
+    color: #1d2b45;
+}
+
+.task-summary {
+    margin: 0 0 16px;
+    color: #738097;
+    font-size: 13px;
+}
+
+#task-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 18px;
+}
+
+#task-form input {
+    flex: 1 1 180px;
+}
+
+#task-form select {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: white;
+    color: #1d2b45;
+}
+
+#task-form button {
+    background: #2459a9;
+}
+
+#task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid #e2eaf4;
+    border-radius: 12px;
+    background: #f8faff;
+}
+
+.task-title-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.task-title-area input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+}
+
+.task-name,
+.task-done {
+    overflow-wrap: anywhere;
+}
+
+.task-name {
+    color: #1d2b45;
+}
+
+.task-done {
+    color: #738097;
+    text-decoration: line-through;
+}
+
+.task-details {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.priority,
+.task-status {
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.priority-high {
+    background: #ffe3e3;
+    color: #a52222;
+}
+
+.priority-medium {
+    background: #fff0ce;
+    color: #865800;
+}
+
+.priority-low {
+    background: #dff6e8;
+    color: #176b42;
+}
+
+.task-status {
+    background: #e6edf7;
+    color: #3d5577;
+}
+
+.delete-button {
+    background: #fff0f0;
+    color: #b42323;
+    padding: 8px 10px;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.delete-button:hover {
+    background: #ffdede;
+}
+
+.empty-tasks {
+    padding: 15px;
+    color: #738097;
+    text-align: center;
+    background: #f8faff;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.chat-section {
+    background: white;
+}
+
+.chat-section h2 {
+    padding: 20px 22px 0;
+}
+
+@media (max-width: 500px) {
+    body {
+        padding: 8px;
+    }
+
+    .task-item {
+        align-items: flex-start;
+    }
+
+    #task-form button {
+        flex: 1 1 100%;
+    }
+}
+/* Main chatbot design */
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f4ff;
+    margin: 0;
+    padding: 30px;
+    color: #263238;
+}
+
+h1 {
+    color: #2563eb;
+    font-size: 32px;
+}
+
+p {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+button {
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+/* Due date and reminder styles */
+
+#task-form input[type="date"] {
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+}
+
+.reminder-notice {
+    padding: 12px;
+    margin: 12px 0;
+    background: #fff7ed;
+    color: #9a3412;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.task-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.task-due,
+.task-reminder {
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 6px;
+}
+
+.task-due {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.reminder-due-today {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.reminder-overdue {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.reminder-upcoming {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.reminder-completed {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.reminder-no-due-date {
+    background: #f1f5f9;
+    color: #64748b;
+}

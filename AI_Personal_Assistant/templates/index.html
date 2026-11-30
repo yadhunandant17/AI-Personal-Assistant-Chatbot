@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Personal Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="chat-container">
+        <header>
+            <div class="avatar">🤖</div>
+            <div>
+                <h1>Personal Assistant</h1>
+                <p>Here to help you stay organized</p>
+            </div>
+        </header>
+
+        <section class="task-manager">
+            <h2>📋 Smart Task Manager</h2>
+            <p class="task-summary" id="task-summary">Loading tasks...</p>
+
+            <form id="task-form">
+                <input
+                    type="text"
+                    id="task-title"
+                    placeholder="Enter a new task..."
+                    maxlength="200"
+                    required
+                >
+
+                <select id="task-priority" aria-label="Task priority">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+
+                <input
+                    type="date"
+                    id="task-due-date"
+                    aria-label="Task due date"
+                    title="Select task due date"
+                >
+
+                <button type="submit">Add Task</button>
+            </form>
+
+            <div id="reminder-summary"></div>
+            <div id="task-list"></div>
+        </section>
+
+        <section class="chat-section">
+            <h2>💬 Chat with your assistant</h2>
+
+            <div id="chat-box" aria-live="polite">
+                <div class="message bot">
+                    Hello! 👋 I'm your Personal Assistant.
+                    Type help to see what I can do.
+                </div>
+            </div>
+
+            <form id="chat-form">
+                <input
+                    type="text"
+                    id="user-input"
+                    placeholder="Type your message..."
+                    autocomplete="off"
+                    aria-label="Your message"
+                    required
+                >
+                <button type="submit">Send ➤</button>
+            </form>
+
+            <p class="hint">
+                Try: add task: revise Python · show tasks ·
+                show reminders · study tip
+            </p>
+        </section>
+    </main>
+
+    <script>
+        const taskForm = document.getElementById("task-form");
+        const taskTitle = document.getElementById("task-title");
+        const taskPriority = document.getElementById("task-priority");
+        const taskDueDate = document.getElementById("task-due-date");
+        const taskList = document.getElementById("task-list");
+        const taskSummary = document.getElementById("task-summary");
+        const reminderSummary = document.getElementById("reminder-summary");
+
+        const chatForm = document.getElementById("chat-form");
+        const input = document.getElementById("user-input");
+        const chatBox = document.getElementById("chat-box");
+
+        // Set today's date as the earliest selectable date.
+        function setMinimumDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, "0");
+            const day = String(today.getDate()).padStart(2, "0");
+
+            taskDueDate.min = `${year}-${month}-${day}`;
+        }
+
+        setMinimumDate();
+
+        async function api(url, options = {}) {
+            const response = await fetch(url, options);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Something went wrong.");
+            }
+
+            return data;
+        }
+
+        // Display a readable date without timezone shifting.
+        function formatDate(dateString) {
+            if (!dateString) return "Not set";
+
+            const [year, month, day] = dateString.split("-");
+
+            const date = new Date(
+                Number(year),
+                Number(month) - 1,
+                Number(day)
+            );
+
+            return date.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        function renderTasks(tasks) {
+            taskList.replaceChildren();
+
+            const completed = tasks.filter(task => task.completed).length;
+            const pending = tasks.length - completed;
+
+            taskSummary.textContent =
+                `${tasks.length} tasks · ${completed} completed · ${pending} pending`;
+
+            const dueToday = tasks.filter(
+                task => task.reminder === "Due Today"
+            ).length;
+
+            const overdue = tasks.filter(
+                task => task.reminder === "Overdue"
+            ).length;
+
+            reminderSummary.replaceChildren();
+
+            if (dueToday > 0 || overdue > 0) {
+                const notice = document.createElement("p");
+                notice.className = "reminder-notice";
+
+                notice.textContent =
+                    `🔔 Reminders: ${dueToday} due today · ${overdue} overdue`;
+
+                reminderSummary.appendChild(notice);
+            }
+
+            if (tasks.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "empty-tasks";
+                empty.textContent =
+                    "No tasks yet. Add your first task above!";
+
+                taskList.appendChild(empty);
+                return;
+            }
+
+            tasks.forEach(task => {
+                const card = document.createElement("div");
+                card.className = "task-item";
+
+                const titleArea = document.createElement("div");
+                titleArea.className = "task-title-area";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = task.completed;
+
+                checkbox.setAttribute(
+                    "aria-label",
+                    "Mark " + task.title + " as completed"
+                );
+
+                checkbox.addEventListener("change", async () => {
+                    try {
+                        const data = await api("/tasks/" + task.id, {
+                            method: "PATCH",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                completed: checkbox.checked
+                            })
+                        });
+
+                        renderTasks(data.tasks);
+                    } catch (error) {
+                        alert(error.message);
+                        loadTasks();
+                    }
+                });
+
+                const title = document.createElement("span");
+
+                title.className = task.completed
+                    ? "task-done"
+                    : "task-name";
+
+                title.textContent = task.title;
+
+                const details = document.createElement("div");
+                details.className = "task-details";
+
+                const priority = document.createElement("span");
+                priority.className =
+                    "priority priority-" + task.priority.toLowerCase();
+
+                priority.textContent = task.priority + " priority";
+
+                const status = document.createElement("span");
+                status.className = "task-status";
+                status.textContent = task.completed
+                    ? "Completed"
+                    : "Pending";
+
+                const due = document.createElement("span");
+                due.className = "task-due";
+                due.textContent = "📅 " + formatDate(task.due_date);
+
+                const reminder = document.createElement("span");
+                reminder.className =
+                    "task-reminder reminder-" +
+                    (task.reminder || "No Due Date")
+                        .toLowerCase()
+                        .replaceAll(" ", "-");
+
+                reminder.textContent = task.reminder || "No Due Date";
+
+                details.append(priority, status, due, reminder);
+                titleArea.append(checkbox, title, details);
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.className = "delete-button";
+                deleteButton.textContent = "Delete";
+
+                deleteButton.addEventListener("click", async () => {
+                    if (!confirm("Delete this task?")) return;
+
+                    try {
+                        const data = await api("/tasks/" + task.id, {
+                            method: "DELETE"
+                        });
+
+                        renderTasks(data.tasks);
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                });
+
+                card.append(titleArea, deleteButton);
+                taskList.appendChild(card);
+            });
+        }
+
+        async function loadTasks() {
+            try {
+                const data = await api("/tasks");
+                renderTasks(data.tasks);
+            } catch (error) {
+                taskSummary.textContent = "Could not load tasks.";
+            }
+        }
+
+        // Add a new task with its due date.
+        taskForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const title = taskTitle.value.trim();
+
+            if (!title) return;
+
+            try {
+                const data = await api("/tasks", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        priority: taskPriority.value,
+                        due_date: taskDueDate.value || null
+                    })
+                });
+
+                renderTasks(data.tasks);
+
+                taskTitle.value = "";
+                taskPriority.value = "Medium";
+                taskDueDate.value = "";
+
+                taskTitle.focus();
+
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        function addMessage(text, sender) {
+            const message = document.createElement("div");
+
+            message.className = "message " + sender;
+            message.textContent = text;
+
+            chatBox.appendChild(message);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Chatbot functionality.
+        chatForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            addMessage(message, "user");
+
+            input.value = "";
+            input.focus();
+
+            try {
+                const data = await api("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                });
+
+                addMessage(data.reply, "bot");
+
+                const command = message.toLowerCase().trim();
+
+                if (
+                    command.startsWith("add task:") ||
+                    [
+                        "show tasks",
+                        "my tasks",
+                        "list tasks",
+                        "clear tasks",
+                        "show reminders",
+                        "reminders"
+                    ].includes(command)
+                ) {
+                    await loadTasks();
+                }
+
+            } catch (error) {
+                addMessage(
+                    "Sorry, I couldn't connect. Check that Flask is running.",
+                    "bot"
+                );
+            }
+        });
+
+        // Load saved tasks when the page opens.
+        loadTasks();
+    </script>
+</body>
+</html>
